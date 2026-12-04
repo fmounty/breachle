@@ -24,31 +24,25 @@
   // Difficulty builds through the week: Mon–Tue easy, Wed–Fri medium, Sat–Sun hard.
   const LEVEL_BY_WEEKDAY = [3, 1, 1, 2, 2, 2, 3]; // indexed by getDay(), Sunday = 0
   const levelOf = (n) => LEVEL_BY_WEEKDAY[dateOf(n).getDay()];
-  const LEGACY = DAY === 3; // launch day keeps its original three-round set
   const LEVEL = levelOf(DAY);
   const LEVEL_NAME = ["", "Easy", "Medium", "Hard"][LEVEL];
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
   // Each level's pool is walked in a fixed order, so nothing repeats until the pool runs out.
   let slot = 0;
-  for (let k = 1; k < DAY; k++) if (k !== 3 && levelOf(k) === LEVEL) slot++;
+  for (let k = 1; k < DAY; k++) if (levelOf(k) === LEVEL) slot++;
   function pick(pool, salt) {
     const step = [7, 5, 11, 13, 3, 17, 1].find((x) => gcd(x, pool.length) === 1);
     return pool[mod(slot * step + salt, pool.length)];
   }
 
-  let portPuzzle, phrase, encoding, caesarShift, spot, breach;
-  if (LEGACY) {
-    portPuzzle = PORTS[3]; phrase = PHRASES[5]; encoding = ENCODINGS[0]; caesarShift = 3; spot = SPOT[1];
-  } else {
-    portPuzzle = pick(PORTS.filter((p) => portLevel(p.port) === LEVEL), 3);
-    phrase = pick(PHRASES.filter((p) => phraseLevel(p) === LEVEL), 5);
-    encoding = pick(ENCODING_LEVELS[LEVEL], 0);
-    caesarShift = mod(slot * 5 + DAY, 11) + 3; // 3..13, never 0
-    spot = pick(SPOT.filter((x) => x.level === LEVEL), 1);
-    breach = pick(BREACHES.filter((x) => x.level === LEVEL), 2);
-  }
-  const ROUND_TYPES = LEGACY ? ["port", "decode", "spot"] : ["port", "decode", "spot", "breach"];
+  const portPuzzle = pick(PORTS.filter((p) => portLevel(p.port) === LEVEL), 3);
+  const phrase = pick(PHRASES.filter((p) => phraseLevel(p) === LEVEL), 5);
+  const encoding = pick(ENCODING_LEVELS[LEVEL], 0);
+  const caesarShift = mod(slot * 5 + DAY, 11) + 3; // 3..13, never 0
+  const spot = pick(SPOT.filter((x) => x.level === LEVEL), 1);
+  const breach = pick(BREACHES.filter((x) => x.level === LEVEL), 2);
+  const ROUND_TYPES = ["port", "decode", "spot", "breach"];
   const N = ROUND_TYPES.length;
   const wiki = (term) => `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(term)}&title=Special:Search&go=Go`;
 
@@ -370,7 +364,7 @@
   function shareText() {
     const score = today.rounds.filter((r) => r.status !== "red").length;
     const lines = today.rounds.map((r, i) => `${ROUND_META[i].icon} ${SQUARE[r.status]}`);
-    return `Breachle #${DAY} · ${score}/${N}${LEGACY ? "" : ` (${LEVEL_NAME})`}\n${lines.join("\n")}\n${location.origin}${location.pathname}${ARCHIVE ? `?day=${DAY}` : ""}`;
+    return `Breachle #${DAY} · ${score}/${N} (${LEVEL_NAME})\n${lines.join("\n")}\n${location.origin}${location.pathname}${ARCHIVE ? `?day=${DAY}` : ""}`;
   }
 
   async function share() {
@@ -428,7 +422,7 @@
     return h("section", { class: "card results" },
       h("p", { class: "eyebrow" }, `Breachle #${DAY} complete`),
       h("p", { class: "big" }, `${score}/${N}`),
-      LEGACY ? null : h("p", { class: "meta" }, `${weekday(DAY)} · ${LEVEL_NAME}`),
+      h("p", { class: "meta" }, `${weekday(DAY)} · ${LEVEL_NAME}`),
       h("p", { class: "verdict" }, verdict),
       h("div", { class: "squares" },
         today.rounds.map((r, i) => h("div", { class: "sq" }, h("span", {}, ROUND_META[i].icon), h("span", {}, SQUARE[r.status]), h("span", { class: "lbl" }, ROUND_META[i].name)))
@@ -477,9 +471,9 @@
         h("span", {}, `Archive · ${fmtDate(dateOf(DAY))}`),
         h("a", { href: "./" }, "Back to today →")));
     }
-    if (!LEGACY) {
+    {
       main.append(h("div", { class: "daybar" },
-        h("span", {}, weekday(DAY)),
+        h("span", {}, ARCHIVE ? weekday(DAY) : `Today · ${weekday(DAY)}`),
         h("span", { class: `level l${LEVEL}` }, h("span", { class: "pips", "aria-hidden": "true" }, "●".repeat(LEVEL) + "○".repeat(3 - LEVEL)), ` ${LEVEL_NAME}`)));
     }
     main.append(renderProgress());
@@ -512,7 +506,7 @@
   function archiveList() {
     const rows = [];
     for (let n = TODAY; n >= 1; n--) {
-      const st = store.days[n] && store.days[n].rounds.length === (n === 3 ? 3 : 4) ? store.days[n] : null;
+      const st = store.days[n] && store.days[n].rounds.length === 4 ? store.days[n] : null;
       let status;
       if (st && st.finished) {
         const score = st.rounds.filter((r) => r.status !== "red").length;
@@ -525,7 +519,7 @@
       rows.push(h("a", { class: `arch-row${n === DAY ? " current" : ""}`, href: linkFor(n) },
         h("span", { class: "mono arch-num" }, `#${n}`),
         h("span", { class: "arch-date" }, n === TODAY ? "Today" : fmtDate(dateOf(n)),
-          n === 3 ? null : h("span", { class: `arch-level l${levelOf(n)}` }, ["", "Easy", "Medium", "Hard"][levelOf(n)])),
+          h("span", { class: `arch-level l${levelOf(n)}` }, ["", "Easy", "Medium", "Hard"][levelOf(n)])),
         status));
     }
     const wrap = h("div", { class: "arch-list" }, rows);
