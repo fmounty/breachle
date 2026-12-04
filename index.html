@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Breachle · the daily cyber puzzle</title>
+  <meta name="description" content="A daily three-round puzzle for tech and cyber people: name the port, decode the payload, spot the threat.">
+  <meta name="theme-color" content="#0a0e13">
+
+  <!-- Installable app (Add to Home Screen) -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Breachle">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+
+  <!-- Link previews -->
+  <meta property="og:title" content="Breachle · the daily cyber puzzle">
+  <meta property="og:description" content="Name the port. Decode the payload. Spot the threat. New puzzle every day.">
+  <meta property="og:image" content="./icons/icon-512.png">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">▚</span>
+      <span class="name">Breachle</span>
+      <span class="mono dim" id="daynum"></span>
+    </div>
+    <div class="actions">
+      <span class="pill mono" id="streak" title="Current streak"></span>
+      <button class="icon" id="statsBtn" type="button" aria-label="Statistics">▦</button>
+      <button class="icon" id="helpBtn" type="button" aria-label="How to play">?</button>
+    </div>
+  </header>
+
+  <main id="main" aria-live="polite"></main>
+
+  <footer class="foot">
+    <p>Made by <a href="https://github.com/fmounty" rel="noopener">fmounty</a> · new puzzle at midnight</p>
+  </footer>
+
+  <dialog id="help">
+    <div class="modal">
+      <button class="icon close" type="button" data-close aria-label="Close">✕</button>
+      <h2>How to play</h2>
+      <p>Three rounds, one shot a day.</p>
+      <ol class="how">
+        <li><strong>🔌 Name that port.</strong> Read the clue and guess the port number. Six guesses, with higher/lower hints.</li>
+        <li><strong>🔐 Decode the payload.</strong> Work out the encoding and type the plain text. Three attempts. Revealing the encoding costs you the green.</li>
+        <li><strong>🎯 Spot the threat.</strong> A phishing email, vulnerable code, suspicious logs or a dodgy command. One answer, no second chances.</li>
+      </ol>
+      <p class="legend"><span>🟩 clean hit</span><span>🟨 got there</span><span>🟥 breached</span></p>
+      <p class="dim">Tip: on iPhone, tap Share → <em>Add to Home Screen</em> to install it as an app.</p>
+      <button class="btn full" type="button" data-close>Start</button>
+    </div>
+  </dialog>
+
+  <dialog id="statsModal">
+    <div class="modal">
+      <button class="icon close" type="button" data-close aria-label="Close">✕</button>
+      <h2>Statistics</h2>
+      <div id="statsBody"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <script src="./puzzles.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

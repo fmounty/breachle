@@ -1,0 +1,39 @@
+# Breachle
+
+**The daily cyber puzzle.** Three rounds, one shot a day:
+
+1. 🔌 **Name that port.** Read the clue and guess the port number (6 guesses, with higher/lower hints).
+2. 🔐 **Decode the payload.** Base64, ROT13, hex, binary, Caesar and more (3 attempts).
+3. 🎯 **Spot the threat.** Phishing emails, vulnerable code, suspicious logs or attacker commands (one answer).
+
+Share your score as an emoji grid, keep a streak going, and install it on your phone.
+
+## Install as an app
+
+- **iPhone:** open the site in Safari → Share → **Add to Home Screen**
+- **Android / desktop Chrome:** use the install icon in the address bar
+
+It works offline once installed.
+
+## Tech
+
+Plain HTML, CSS and JavaScript. No framework, no build step, no tracking. It's a Progressive Web App (manifest + service worker), progress is stored in `localStorage`, and it's hosted on GitHub Pages.
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | Page shell and modals |
+| `app.js` | Game logic, rendering, stats, sharing |
+| `puzzles.js` | Puzzle bank: ports, phrases, encodings, spot-the-threat items |
+| `sw.js` | Service worker for offline use |
+| `manifest.webmanifest` | App name, icons and colours for install |
+
+## Adding puzzles
+
+Add entries to the arrays in `puzzles.js`. The daily puzzle is chosen from the date, so everyone gets the same set on the same day. After changing any file, bump `VERSION` in `sw.js` so installed copies update.
+
+## Run locally
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
