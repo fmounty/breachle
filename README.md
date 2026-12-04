@@ -6,7 +6,9 @@
 2. 🔐 **Decode the payload.** Base64, ROT13, hex, binary, Caesar and more (3 attempts).
 3. 🎯 **Spot the threat.** Phishing emails, vulnerable code, suspicious logs or attacker commands (one answer).
 
-Share your score as an emoji grid, keep a streak going, and install it on your phone.
+Share your score as an emoji grid, keep a streak going, catch up on missed days in the archive, and install it on your phone.
+
+The bank has 62 ports, 60 phrases and 58 spot-the-threat challenges, so most of the daily set doesn't repeat for about two months.
 
 ## Install as an app
 
@@ -29,7 +31,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no tracking. It's a
 
 ## Adding puzzles
 
-Add entries to the arrays in `puzzles.js`. The daily puzzle is chosen from the date, so everyone gets the same set on the same day. After changing any file, bump `VERSION` in `sw.js` so installed copies update.
+Add entries to the end of the arrays in `puzzles.js` (adding to the end keeps past days unchanged). Keep each array's length coprime with its step in `app.js` (7 for ports, 11 for phrases, 5 for spot) so every item is used before any repeats. The daily puzzle is chosen from the date, so everyone gets the same set on the same day. After changing any file, bump `VERSION` in `sw.js` so installed copies update.
 
 ## Run locally
 

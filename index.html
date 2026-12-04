@@ -32,6 +32,7 @@
     </div>
     <div class="actions">
       <span class="pill mono" id="streak" title="Current streak"></span>
+      <button class="icon" id="archiveBtn" type="button" aria-label="Archive">☰</button>
       <button class="icon" id="statsBtn" type="button" aria-label="Statistics">▦</button>
       <button class="icon" id="helpBtn" type="button" aria-label="How to play">?</button>
     </div>
@@ -40,7 +41,7 @@
   <main id="main" aria-live="polite"></main>
 
   <footer class="foot">
-    <p>Made by <a href="https://github.com/fmounty" rel="noopener">fmounty</a> · new puzzle at midnight</p>
+    <p>Breachle · new puzzle at midnight</p>
   </footer>
 
   <dialog id="help">
@@ -54,6 +55,7 @@
         <li><strong>🎯 Spot the threat.</strong> A phishing email, vulnerable code, suspicious logs or a dodgy command. One answer, no second chances.</li>
       </ol>
       <p class="legend"><span>🟩 clean hit</span><span>🟨 got there</span><span>🟥 breached</span></p>
+      <p class="dim">Missed a day? Open the archive (☰) to play past puzzles.</p>
       <p class="dim">Tip: on iPhone, tap Share → <em>Add to Home Screen</em> to install it as an app.</p>
       <button class="btn full" type="button" data-close>Start</button>
     </div>
@@ -64,6 +66,14 @@
       <button class="icon close" type="button" data-close aria-label="Close">✕</button>
       <h2>Statistics</h2>
       <div id="statsBody"></div>
+    </div>
+  </dialog>
+
+  <dialog id="archiveModal">
+    <div class="modal">
+      <button class="icon close" type="button" data-close aria-label="Close">✕</button>
+      <h2>Archive</h2>
+      <div id="archiveBody"></div>
     </div>
   </dialog>
 

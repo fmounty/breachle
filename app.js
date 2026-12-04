@@ -11,13 +11,38 @@
     return Math.max(1, Math.floor((a - b) / MS_DAY) + 1);
   }
 
-  const DAY = dayNumber();
+  const TODAY = dayNumber();
+  const requested = parseInt(new URLSearchParams(location.search).get("day"), 10);
+  const DAY = requested >= 1 && requested <= TODAY ? requested : TODAY;
+  const ARCHIVE = DAY !== TODAY;
+  const dateOf = (n) => new Date(EPOCH.getFullYear(), EPOCH.getMonth(), EPOCH.getDate() + n - 1);
+  const fmtDate = (dt) => dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const linkFor = (n) => (n === TODAY ? "./" : `./?day=${n}`);
   const d = DAY - 1;
   const portPuzzle = PORTS[(d * 7 + 3) % PORTS.length];
   const phrase = PHRASES[(d * 11 + 5) % PHRASES.length];
   const encoding = ENCODINGS[d % ENCODINGS.length];
   const caesarShift = (d % 11) + 3; // 3..13, never 0
   const spot = SPOT[(d * 5 + 1) % SPOT.length];
+
+  // Shuffle answer options per day (seeded, so everyone sees the same order).
+  // Line-number options stay in order.
+  function seeded(seed) {
+    return () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const optionOrder = spot.options.map((_, i) => i);
+  if (!spot.options.every((o) => /^Line \d+$/.test(o))) {
+    const rnd = seeded(DAY * 9973);
+    for (let i = optionOrder.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [optionOrder[i], optionOrder[j]] = [optionOrder[j], optionOrder[i]];
+    }
+  }
 
   // ---------- Encoders ----------
   const b64 = (s) => btoa(unescape(encodeURIComponent(s)));
@@ -112,6 +137,7 @@
   function completeDay() {
     if (today.finished) return;
     today.finished = true;
+    if (ARCHIVE) return; // archive games don't touch stats or streak
     const score = today.rounds.filter((r) => r.status !== "red").length;
     const s = store.stats;
     s.played++;
@@ -222,7 +248,8 @@
       ),
       h("p", { class: "question" }, spot.question),
       h("div", { class: "options" },
-        spot.options.map((opt, i) => {
+        optionOrder.map((i) => {
+          const opt = spot.options[i];
           let cls = "option";
           if (done && i === spot.answer) cls += " right";
           else if (done && i === r.pick) cls += " wrong";
@@ -249,7 +276,7 @@
   function shareText() {
     const score = today.rounds.filter((r) => r.status !== "red").length;
     const lines = today.rounds.map((r, i) => `${ROUND_META[i].icon} ${SQUARE[r.status]}`);
-    return `Breachle #${DAY} · ${score}/3\n${lines.join("\n")}\n${location.origin}${location.pathname}`;
+    return `Breachle #${DAY} · ${score}/3\n${lines.join("\n")}\n${location.origin}${location.pathname}${ARCHIVE ? `?day=${DAY}` : ""}`;
   }
 
   async function share() {
@@ -300,7 +327,7 @@
     const score = today.rounds.filter((r) => r.status !== "red").length;
     const verdict = ["Full compromise. Tomorrow's a new day.", "Partially breached.", "Mostly secure.", "Perimeter held. Flawless."][score];
     const clock = h("span", { class: "mono countdown" });
-    countdown(clock);
+    if (!ARCHIVE) countdown(clock);
     return h("section", { class: "card results" },
       h("p", { class: "eyebrow" }, `Breachle #${DAY} complete`),
       h("p", { class: "big" }, `${score}/3`),
@@ -309,9 +336,15 @@
         today.rounds.map((r, i) => h("div", { class: "sq" }, h("span", {}, ROUND_META[i].icon), h("span", {}, SQUARE[r.status]), h("span", { class: "lbl" }, ROUND_META[i].name)))
       ),
       h("button", { class: "btn full", type: "button", onclick: share }, "Share result"),
-      h("p", { class: "meta center" }, "Next puzzle in ", clock),
-      statsBlock(),
-      h("button", { class: "link center-block", type: "button", onclick: () => { today.current = 0; reviewMode = true; render(); } }, "Review today's rounds")
+      ARCHIVE
+        ? h("p", { class: "meta center" }, "Archive games don't count towards your stats or streak.")
+        : h("p", { class: "meta center" }, "Next puzzle in ", clock),
+      ARCHIVE
+        ? h("div", { class: "row center-row" },
+            h("a", { class: "btn ghost", href: "./" }, "Today's puzzle"),
+            h("button", { class: "btn ghost", type: "button", onclick: openArchive }, "Archive"))
+        : statsBlock(),
+      h("button", { class: "link center-block", type: "button", onclick: () => { today.current = 0; reviewMode = true; render(); } }, ARCHIVE ? "Review rounds" : "Review today's rounds")
     );
   }
 
@@ -334,11 +367,17 @@
     const main = $("#main");
     main.replaceChildren();
     $("#daynum").textContent = `#${DAY}`;
+    document.title = ARCHIVE ? `Breachle #${DAY} · archive` : "Breachle · the daily cyber puzzle";
     $("#streak").textContent = `🔥 ${store.stats.streak}`;
 
     if (today.finished && !reviewMode) {
       main.append(renderResults());
       return;
+    }
+    if (ARCHIVE) {
+      main.append(h("div", { class: "banner" },
+        h("span", {}, `Archive · ${fmtDate(dateOf(DAY))}`),
+        h("a", { href: "./" }, "Back to today →")));
     }
     main.append(renderProgress());
     const i = today.current;
@@ -365,6 +404,36 @@
   document.querySelectorAll("dialog").forEach((dlg) => {
     dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
   });
+
+  // ---------- Archive ----------
+  function archiveList() {
+    const rows = [];
+    for (let n = TODAY; n >= 1; n--) {
+      const st = store.days[n];
+      let status;
+      if (st && st.finished) {
+        const score = st.rounds.filter((r) => r.status !== "red").length;
+        status = h("span", { class: "arch-score" }, st.rounds.map((r) => SQUARE[r.status]).join(""), h("span", { class: "mono" }, ` ${score}/3`));
+      } else if (st && st.rounds.some((r) => r.status || (r.guesses && r.guesses.length) || (r.attempts && r.attempts.length))) {
+        status = h("span", { class: "dim" }, "In progress");
+      } else {
+        status = h("span", { class: "dim" }, "Not played");
+      }
+      rows.push(h("a", { class: `arch-row${n === DAY ? " current" : ""}`, href: linkFor(n) },
+        h("span", { class: "mono arch-num" }, `#${n}`),
+        h("span", { class: "arch-date" }, n === TODAY ? "Today" : fmtDate(dateOf(n))),
+        status));
+    }
+    const wrap = h("div", { class: "arch-list" }, rows);
+    if (TODAY === 1) wrap.append(h("p", { class: "meta" }, "Past puzzles show up here from tomorrow. Archive games don't affect your streak."));
+    else wrap.append(h("p", { class: "meta" }, "Archive games don't affect your stats or streak."));
+    return wrap;
+  }
+  function openArchive() {
+    $("#archiveBody").replaceChildren(archiveList());
+    openModal("archiveModal");
+  }
+  $("#archiveBtn").addEventListener("click", openArchive);
 
   // First visit: show how to play
   if (!store.seenHelp) { store.seenHelp = true; save(); openModal("help"); }
