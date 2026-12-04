@@ -259,3 +259,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); }
 .clues li::marker { color: var(--accent); font-family: var(--mono); font-weight: 700; }
 .clues li.new { animation: rise 0.3s ease-out; }
 @media (max-width: 400px) { .progress .step .lbl { display: none; } .progress .step { font-size: 16px; } }
+
+/* Installed app (Add to Home Screen): iOS blurs a strip just below the status bar,
+   so give the header extra room there. */
+@media (display-mode: standalone) {
+  .top { padding-top: calc(env(safe-area-inset-top) + 30px); }
+}
+html.standalone .top { padding-top: calc(env(safe-area-inset-top) + 30px); }

@@ -543,3 +543,6 @@
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 })();
+
+// Older iOS versions don't support the display-mode media query; flag installed mode manually.
+if (window.navigator.standalone) document.documentElement.classList.add("standalone");
