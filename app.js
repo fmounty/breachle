@@ -160,7 +160,8 @@
       );
       requestAnimationFrame(() => input.focus({ preventScroll: true }));
     } else {
-      card.append(outcome(r.status, `Port ${portPuzzle.port}/${portPuzzle.proto.split("/")[0]}`, null));
+      const why = r.status === "amber" ? `Took ${r.guesses.length} guesses. 1–2 guesses scores 🟩.` : null;
+      card.append(outcome(r.status, `Port ${portPuzzle.port}/${portPuzzle.proto.split("/")[0]}`, why));
     }
     return card;
   }
@@ -194,12 +195,15 @@
         h("form", { class: "row", onsubmit: submit }, input, h("button", { class: "btn", type: "submit" }, "Submit")),
         h("div", { class: "row between" },
           h("p", { class: "meta" }, `${MAX_DECODE_ATTEMPTS - r.attempts.length} attempts left`),
-          !r.hint ? h("button", { class: "link", type: "button", onclick: () => { r.hint = true; save(); render(); } }, "Reveal encoding (−🟩)") : null
+          !r.hint ? h("button", { class: "link", type: "button", onclick: () => { r.hint = true; save(); render(); } }, "Reveal encoding (max 🟨)") : null
         )
       );
       requestAnimationFrame(() => input.focus({ preventScroll: true }));
     } else {
-      card.append(outcome(r.status, `“${phrase}”`, null));
+      const why = r.status !== "amber" ? null
+        : r.hint ? "You revealed the encoding, so the best possible score is 🟨."
+        : `Took ${r.attempts.length + 1} attempts. Only a first-try answer scores 🟩.`;
+      card.append(outcome(r.status, `“${phrase}”`, why));
     }
     return card;
   }
