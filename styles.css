@@ -237,3 +237,25 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); }
   .top, main, .foot, #toast { zoom: 1.5; }
   dialog { zoom: 1.35; max-height: calc(84dvh / 1.35); margin-top: calc(8vh / 1.35); }
 }
+
+/* Difficulty */
+.daybar { display: flex; justify-content: space-between; align-items: center; margin: 0 2px 10px; font-size: 14px; color: var(--dim); }
+.level { font-weight: 600; }
+.level .pips { letter-spacing: 2px; font-size: 11px; }
+.l1 { color: var(--accent); }
+.l2 { color: var(--amber); }
+.l3 { color: var(--red); }
+.arch-date { display: flex; flex-direction: column; line-height: 1.25; }
+.arch-level { font-size: 12px; font-weight: 600; }
+
+/* Learn more */
+.learn { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 14px; }
+.learn a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.learn a:hover { text-decoration-color: var(--accent); }
+
+/* Breach round */
+.clues { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 8px; }
+.clues li { font-size: 16px; line-height: 1.45; }
+.clues li::marker { color: var(--accent); font-family: var(--mono); font-weight: 700; }
+.clues li.new { animation: rise 0.3s ease-out; }
+@media (max-width: 400px) { .progress .step .lbl { display: none; } .progress .step { font-size: 16px; } }

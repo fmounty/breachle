@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Breachle · the daily cyber puzzle</title>
-  <meta name="description" content="A daily three-round puzzle for tech and cyber people: name the port, decode the payload, spot the threat.">
+  <meta name="description" content="A daily four-round puzzle for tech and cyber people: name the port, decode the payload, spot the threat, name the breach.">
   <meta name="theme-color" content="#0a0e13">
 
   <!-- Installable app (Add to Home Screen) -->
@@ -16,10 +16,21 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
 
-  <!-- Link previews -->
+  <!-- Link previews (Slack, WhatsApp, iMessage, LinkedIn, X) -->
+  <link rel="canonical" href="https://fmounty.github.io/breachle/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Breachle">
+  <meta property="og:url" content="https://fmounty.github.io/breachle/">
   <meta property="og:title" content="Breachle · the daily cyber puzzle">
-  <meta property="og:description" content="Name the port. Decode the payload. Spot the threat. New puzzle every day.">
-  <meta property="og:image" content="./icons/icon-512.png">
+  <meta property="og:description" content="Name the port. Decode the payload. Spot the threat. Name the breach. A new puzzle every day.">
+  <meta property="og:image" content="https://fmounty.github.io/breachle/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Breachle: the daily cyber puzzle, with an example result grid">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Breachle · the daily cyber puzzle">
+  <meta name="twitter:description" content="Name the port. Decode the payload. Spot the threat. Name the breach.">
+  <meta name="twitter:image" content="https://fmounty.github.io/breachle/og-image.png">
 
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -48,11 +59,12 @@
     <div class="modal">
       <button class="icon close" type="button" data-close aria-label="Close">✕</button>
       <h2>How to play</h2>
-      <p>Three rounds, one shot a day.</p>
+      <p>Four rounds, one shot a day. Puzzles get harder through the week: easy on Monday and Tuesday, medium Wednesday to Friday, hard at the weekend.</p>
       <ol class="how">
         <li><strong>🔌 Name that port.</strong> Read the clue and guess the port number. Six guesses, with higher/lower hints.</li>
         <li><strong>🔐 Decode the payload.</strong> Work out the encoding and type the plain text. Three attempts. Revealing the encoding costs you the green.</li>
         <li><strong>🎯 Spot the threat.</strong> A phishing email, vulnerable code, suspicious logs or a dodgy command. One answer, no second chances.</li>
+        <li><strong>🕵️ Name the breach.</strong> Identify a famous incident from its clues. Each wrong guess reveals another clue.</li>
       </ol>
       <p class="legend"><span>🟩 clean hit</span><span>🟨 got there</span><span>🟥 breached</span></p>
       <p class="dim">Missed a day? Open the archive (☰) to play past puzzles.</p>
