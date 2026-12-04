@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever you change any file below.
-const VERSION = "breachle-v4";
+const VERSION = "breachle-v5";
 const ASSETS = [
   "./",
   "./index.html",
