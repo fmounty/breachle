@@ -2,7 +2,9 @@
   "use strict";
 
   // ---------- Day & puzzle selection ----------
-  const EPOCH = new Date(2026, 11, 4); // Breachle #1 = 4 Dec 2026 (local time)
+  const EPOCH = new Date(2026, 11, 2); // Breachle #1 = 2 Dec 2026 (local time)
+  const OFFSET = 3; // puzzle #3 uses the original launch-day set
+  const mod = (a, n) => ((a % n) + n) % n;
   const MS_DAY = 86400000;
 
   function dayNumber(date = new Date()) {
@@ -18,12 +20,12 @@
   const dateOf = (n) => new Date(EPOCH.getFullYear(), EPOCH.getMonth(), EPOCH.getDate() + n - 1);
   const fmtDate = (dt) => dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   const linkFor = (n) => (n === TODAY ? "./" : `./?day=${n}`);
-  const d = DAY - 1;
-  const portPuzzle = PORTS[(d * 7 + 3) % PORTS.length];
-  const phrase = PHRASES[(d * 11 + 5) % PHRASES.length];
-  const encoding = ENCODINGS[d % ENCODINGS.length];
-  const caesarShift = (d % 11) + 3; // 3..13, never 0
-  const spot = SPOT[(d * 5 + 1) % SPOT.length];
+  const d = DAY - OFFSET;
+  const portPuzzle = PORTS[mod(d * 7 + 3, PORTS.length)];
+  const phrase = PHRASES[mod(d * 11 + 5, PHRASES.length)];
+  const encoding = ENCODINGS[mod(d, ENCODINGS.length)];
+  const caesarShift = mod(d, 11) + 3; // 3..13, never 0
+  const spot = SPOT[mod(d * 5 + 1, SPOT.length)];
 
   // Shuffle answer options per day (seeded, so everyone sees the same order).
   // Line-number options stay in order.
@@ -78,6 +80,13 @@
   const store = load();
   store.days = store.days || {};
   store.stats = store.stats || { played: 0, perfect: 0, streak: 0, maxStreak: 0, last: 0, dist: [0, 0, 0, 0] };
+  // Launch day was renumbered from #1 to #3: move any saved progress across.
+  if (!store.renumbered) {
+    if (store.days[1] && !store.days[3]) { store.days[3] = store.days[1]; delete store.days[1]; }
+    if (store.stats.last === 1) store.stats.last = 3;
+    store.renumbered = true;
+    save();
+  }
 
   const fresh = () => ({
     current: 0,
